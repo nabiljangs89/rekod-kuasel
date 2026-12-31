@@ -125,9 +125,9 @@ async function muat(baru) {
 }
 function keluar() { simpan('pin', ''); sesi = { id: '', pin: '' }; D = null; tab = 'log'; L = logKosong(); J = jualKosong(); paparMasuk() }
 function paparTab() {
-  const t = [['log', 'Isi log'], ['papan', 'Tanaman']].concat(D.jualan ? [['jual', 'Jual'], ['invois', 'Invois']] : [], D.peranan === 'pentadbir' ? [['orang', 'Pengguna']] : []);
+  const t = [['log', 'Isi log'], ['papan', 'Tanaman']].concat(D.jualan ? [['invois', 'Jualan']] : [], D.peranan === 'pentadbir' ? [['orang', 'Pengguna']] : []);
   N.classList.remove('sembunyi');
-  N.innerHTML = t.map(([k, n]) => `<button data-t="${k}" aria-current="${k === tab}">${n}</button>`).join('');
+  N.innerHTML = t.map(([k, n]) => `<button data-t="${k}" aria-current="${k === tab || (k === 'invois' && tab === 'jual')}">${n}</button>`).join('');
   N.querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; paparTab(); scrollTo(0, 0) });
   document.getElementById('siapa').textContent = D.nama + '. Hari ini ' + tk(D.hari) + ', ' + D.tanaman.filter(x => x.siapHariIni).length + ' daripada ' + D.tanaman.length + ' tanaman sudah diisi';
   ({ log: paparLog, papan: paparPapan, jual: paparJual, invois: paparInvois, orang: paparOrang })[tab]();
@@ -258,8 +258,9 @@ function paparJual() {
 /* ---------- Invois ---------- */
 function paparInvois() {
   const v = D.jualan.invois;
-  U.innerHTML = `<h2>Belum dibayar: ${rm(D.jualan.belumBayar)}</h2>` + (v.length ? v.map((i, n) => `<div class="baris"><span class="tanda ${i.status === 'Sudah bayar' ? 'ok' : ''}">${esc(i.status)}</span><b>${esc(i.pembeli)}</b><p>${esc(i.no)}, ${tk(i.tarikh)}, ${rm(i.jumlah)}${i.dibayar && i.status !== 'Sudah bayar' ? ', baki ' + rm(i.jumlah - i.dibayar) : ''}</p><p class="kecil">${i.item.map(x => esc(x.produk) + ' ' + esc(x.kuantiti) + ' ' + esc(x.unit)).join(', ')}</p>
-  ${i.status !== 'Sudah bayar' ? `<a class="btn" target="_blank" rel="noopener" href="${https(i.wa)}">Hantar invois melalui WhatsApp</a><button class="btn dua by" data-n="${n}">Muat naik resit bayaran</button><div></div>` : ''}<p><a target="_blank" rel="noopener" href="${https(i.pdf)}">Buka invois PDF</a>${String(i.resit || '').split('\n').filter(Boolean).map((r, a) => `, <a target="_blank" rel="noopener" href="${https(r)}">resit ${a + 1}</a>`).join('')}</p></div>`).join('') : '<p>Belum ada invois. Buat jualan pertama dalam tab Jual.</p>');
+  U.innerHTML = `<h2>Belum dibayar: ${rm(D.jualan.belumBayar)}</h2><button class="btn" id="jb">Rekod jualan baharu</button><h3>Invois</h3>` + (v.length ? v.map((i, n) => `<div class="baris"><span class="tanda ${i.status === 'Sudah bayar' ? 'ok' : ''}">${esc(i.status)}</span><b>${esc(i.pembeli)}</b><p>${esc(i.no)}, ${tk(i.tarikh)}, ${rm(i.jumlah)}${i.dibayar && i.status !== 'Sudah bayar' ? ', baki ' + rm(i.jumlah - i.dibayar) : ''}</p><p class="kecil">${i.item.map(x => esc(x.produk) + ' ' + esc(x.kuantiti) + ' ' + esc(x.unit)).join(', ')}</p>
+  ${i.status !== 'Sudah bayar' ? `<a class="btn" target="_blank" rel="noopener" href="${https(i.wa)}">Hantar invois melalui WhatsApp</a><button class="btn dua by" data-n="${n}">Muat naik resit bayaran</button><div></div>` : ''}<p><a target="_blank" rel="noopener" href="${https(i.pdf)}">Buka invois PDF</a>${String(i.resit || '').split('\n').filter(Boolean).map((r, a) => `, <a target="_blank" rel="noopener" href="${https(r)}">resit ${a + 1}</a>`).join('')}</p></div>`).join('') : '<p>Belum ada invois.</p>');
+  document.getElementById('jb').onclick = () => { tab = 'jual'; paparTab(); scrollTo(0, 0) };
   U.querySelectorAll('.by').forEach(b => b.onclick = () => {
     const k = b.nextElementSibling, i = v[b.dataset.n]; if (k.innerHTML) { k.innerHTML = ''; return }
     k.innerHTML = `<form class="produk" novalidate><label>Resit <small>Gambar atau PDF</small><input type="file" accept="image/*,application/pdf"></label><label>Amaun dibayar (RM)<input type="number" inputmode="decimal" step="any" value="${(i.jumlah - i.dibayar).toFixed(2)}"></label><label>Tarikh bayar<input type="date" max="${D.hari}" value="${D.hari}"></label><p class="salah" id="er${b.dataset.n}" role="alert"></p><button class="btn">Simpan bayaran</button></form>`;
@@ -280,7 +281,7 @@ async function paparOrang() {
   const lukis = s => {
     k.innerHTML = s.map(u => {
       const m = 'Rekod KUASeL AgroPark\n\nNama: ' + u.nama + '\nID: ' + u.id + '\nPIN: ' + u.pin + '\n\nBuka: ' + u.pautan + '\n\nPIN ini untuk anda sahaja. Jangan kongsi.';
-      return `<div class="baris"><b>${esc(u.nama)}</b><p>ID: <b>${esc(u.id)}</b>, PIN: <b>${esc(u.pin)}</b></p>${u.peranan === 'pentadbir' ? '<p class="kecil">Pentadbir, boleh buka semua</p>' : `<label for="r_${u.id}">Boleh buka</label><select id="r_${u.id}" data-p="${u.id}"><option value="kebun" ${u.peranan === 'kebun' ? 'selected' : ''}>Log kebun sahaja</option><option value="jualan" ${u.peranan === 'jualan' ? 'selected' : ''}>Log kebun dan jualan</option></select><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">Hantar melalui WhatsApp</a>`}<button class="pautan" data-b="${u.id}">Buat PIN baharu</button></div>`
+      return `<div class="baris"><b>${esc(u.nama)}</b><p>ID: <b>${esc(u.id)}</b>, PIN: <b>${esc(u.pin)}</b></p>${u.peranan === 'pentadbir' ? '<p class="kecil">Pentadbir, boleh buka semua dan urus PIN</p>' : `<label for="r_${u.id}">Boleh buka</label><select id="r_${u.id}" data-p="${u.id}"><option value="kebun" ${u.peranan === 'kebun' ? 'selected' : ''}>Log kebun sahaja</option><option value="jualan" ${u.peranan === 'jualan' ? 'selected' : ''}>Semua rekod, termasuk jualan</option></select><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">Hantar melalui WhatsApp</a>`}<button class="pautan" data-b="${u.id}">Buat PIN baharu</button></div>`
     }).join('') + '<p class="salah" id="eo" role="alert"></p>';
     k.querySelectorAll('[data-p]').forEach(x => x.onchange = async () => { x.disabled = true; try { await panggil('tukarPeranan', x.dataset.p, x.value) } catch (e) { ralat('eo', e) } x.disabled = false });
     k.querySelectorAll('[data-b]').forEach(x => x.onclick = async () => {
