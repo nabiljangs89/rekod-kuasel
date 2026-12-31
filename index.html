@@ -125,11 +125,12 @@ async function muat(baru) {
 }
 function keluar() { simpan('pin', ''); sesi = { id: '', pin: '' }; D = null; tab = 'log'; L = logKosong(); J = jualKosong(); paparMasuk() }
 function paparTab() {
-  const t = [['log', 'Isi log'], ['papan', 'Tanaman']].concat(D.jualan ? [['invois', 'Jualan']] : [], D.peranan === 'pentadbir' ? [['orang', 'Pengguna']] : []);
+  const t = (D.kebun ? [['log', 'Isi log'], ['papan', 'Tanaman']] : []).concat(D.jualan ? [['invois', 'Jualan']] : [], D.peranan === 'pentadbir' ? [['orang', 'Pengguna']] : []);
+  if (!D.kebun && tab === 'log') tab = 'invois';
   N.classList.remove('sembunyi');
   N.innerHTML = t.map(([k, n]) => `<button data-t="${k}" aria-current="${k === tab || (k === 'invois' && tab === 'jual')}">${n}</button>`).join('');
   N.querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; paparTab(); scrollTo(0, 0) });
-  document.getElementById('siapa').textContent = D.nama + '. Hari ini ' + tk(D.hari) + ', ' + D.tanaman.filter(x => x.siapHariIni).length + ' daripada ' + D.tanaman.length + ' tanaman sudah diisi';
+  document.getElementById('siapa').textContent = D.nama + '. Hari ini ' + tk(D.hari) + (D.kebun ? ', ' + D.tanaman.filter(x => x.siapHariIni).length + ' daripada ' + D.tanaman.length + ' tanaman sudah diisi' : '');
   ({ log: paparLog, papan: paparPapan, jual: paparJual, invois: paparInvois, orang: paparOrang })[tab]();
   U.insertAdjacentHTML('beforeend', '<p class="baris"><button class="pautan" id="klr">Keluar atau tukar pengguna</button></p>');
   document.getElementById('klr').onclick = keluar;
@@ -281,7 +282,7 @@ async function paparOrang() {
   const lukis = s => {
     k.innerHTML = s.map(u => {
       const m = 'Rekod KUASeL AgroPark\n\nNama: ' + u.nama + '\nID: ' + u.id + '\nPIN: ' + u.pin + '\n\nBuka: ' + u.pautan + '\n\nPIN ini untuk anda sahaja. Jangan kongsi.';
-      return `<div class="baris"><b>${esc(u.nama)}</b><p>ID: <b>${esc(u.id)}</b>, PIN: <b>${esc(u.pin)}</b></p>${u.peranan === 'pentadbir' ? '<p class="kecil">Pentadbir, boleh buka semua dan urus PIN</p>' : `<label for="r_${u.id}">Boleh buka</label><select id="r_${u.id}" data-p="${u.id}"><option value="kebun" ${u.peranan === 'kebun' ? 'selected' : ''}>Log kebun sahaja</option><option value="jualan" ${u.peranan === 'jualan' ? 'selected' : ''}>Semua rekod, termasuk jualan</option></select><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">Hantar melalui WhatsApp</a>`}<button class="pautan" data-b="${u.id}">Buat PIN baharu</button></div>`
+      return `<div class="baris"><b>${esc(u.nama)}</b><p>ID: <b>${esc(u.id)}</b>, PIN: <b>${esc(u.pin)}</b></p>${u.peranan === 'pentadbir' ? '<p class="kecil">Pentadbir, boleh buka semua dan urus PIN</p>' : `<label for="r_${u.id}">Boleh buka</label><select id="r_${u.id}" data-p="${u.id}">${[['kebun', 'Tanaman sahaja'], ['jualan', 'Jualan sahaja'], ['semua', 'Tanaman dan jualan']].map(([v, n]) => `<option value="${v}" ${u.peranan === v ? 'selected' : ''}>${n}</option>`).join('')}</select><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">Hantar melalui WhatsApp</a>`}<button class="pautan" data-b="${u.id}">Buat PIN baharu</button></div>`
     }).join('') + '<p class="salah" id="eo" role="alert"></p>';
     k.querySelectorAll('[data-p]').forEach(x => x.onchange = async () => { x.disabled = true; try { await panggil('tukarPeranan', x.dataset.p, x.value) } catch (e) { ralat('eo', e) } x.disabled = false });
     k.querySelectorAll('[data-b]').forEach(x => x.onclick = async () => {
