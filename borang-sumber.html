@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ms"><head><base target="_top"><meta charset="utf-8">
+<style>
+:root{--navy:#14284b;--daun:#1f7a3a;--lembut:#eef6ec;--garis:#c9d6c3;--emas:#fff3c4;--merah:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#14284b;font:17px/1.5 Arial,Helvetica,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 16px}
+header{display:flex;align-items:center;gap:14px}header img{display:block;flex:none;height:auto;background:#fff;border-radius:8px;padding:5px}
+header h1{font-size:20px;line-height:1.2;margin:0}
+header p{margin:2px 0 0;font-size:14px}
+nav{display:flex;background:var(--navy);padding:0 8px;position:sticky;top:0;z-index:2}
+nav button{flex:1 1 auto;background:none;border:0;border-bottom:4px solid transparent;color:#fff;font:inherit;font-size:15px;font-weight:700;min-height:48px;padding:0 3px}
+nav button[aria-current=true]{border-color:#a6ce39}
+main{max-width:640px;margin:auto;padding:16px 16px 60px}
+h2{font-size:22px;line-height:1.2;margin:8px 0 12px}h3{font-size:18px;margin:26px 0 8px}
+label,legend{display:block;font-weight:700;margin:16px 0 5px;padding:0}
+label small,legend small,.kecil{font-weight:400;font-size:14px;color:#46566f}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:2px solid #8ba08a;border-radius:8px;min-height:50px;padding:10px 12px}
+textarea{min-height:80px}
+:focus-visible{outline:3px solid #1e5fb4;outline-offset:2px}
+fieldset{border:0;padding:0;margin:16px 0 0}
+.pilih{display:flex;flex-wrap:wrap;gap:8px}
+.pilih label{margin:0;flex:1 1 auto;position:relative}
+.pilih input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;margin:0}
+.pilih span{display:block;text-align:center;border:2px solid #8ba08a;border-radius:8px;padding:10px 12px;min-height:50px}
+.pilih input:checked+span{background:var(--daun);border-color:var(--daun);color:#fff}
+.pilih input:focus-visible+span{outline:3px solid #1e5fb4;outline-offset:2px}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:8px;background:var(--daun);color:#fff;font:inherit;font-weight:700;padding:12px;text-align:center;text-decoration:none;margin-top:14px;cursor:pointer}
+.btn.dua{background:#fff;color:var(--daun);border:2px solid var(--daun)}
+.btn:disabled{background:#6d7a6d}
+.dua-lajur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-items:end}
+.gambar{display:flex;gap:8px;margin-top:10px}.gambar div{position:relative;flex:0 0 31%}
+.gambar img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block}
+.gambar button{position:absolute;top:4px;right:4px;min-width:44px;min-height:44px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-size:20px}
+.kotak{display:grid;grid-template-columns:80px minmax(0,1fr) 48px;gap:8px;align-items:center;margin-bottom:8px}
+.kotak button{min-height:50px;border:2px solid #8ba08a;border-radius:8px;background:#fff;font-size:20px;color:var(--navy)}
+.jumlah{background:var(--lembut);padding:12px 14px;border-radius:8px;font-weight:700;margin-top:10px}
+.salah{color:var(--merah);font-weight:700;margin:12px 0 0}
+.amaran{background:var(--emas);padding:12px 14px;border-radius:8px;margin:12px 0}
+.baris{border-top:1px solid var(--garis);padding:14px 0}
+.baris b{font-size:18px}.baris p{margin:2px 0}
+.tanda{float:right;font-size:14px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--emas)}
+.tanda.ok{background:#d3efd6}
+.baris button.pautan{background:none;border:0;color:#1e5fb4;font:inherit;text-decoration:underline;padding:8px 0;min-height:44px}
+.sejarah{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0;font-size:15px}
+.sejarah img{width:96px;height:96px;object-fit:cover;border-radius:8px}
+.produk{border:1px solid var(--garis);border-radius:8px;padding:0 12px 14px;margin-top:12px}
+.sembunyi{display:none!important}
+</style></head><body data-id="" data-api="">
+<header><!--LOGO--><div><h1>Rekod KUASeL AgroPark</h1><p id="siapa">Kebun dan jualan</p></div></header>
+<nav id="nav" class="sembunyi"></nav>
+<main id="utama"></main>
+<script>
+{
+let D = null, sesi = { id: '', pin: '' }, tab = 'log', L, J;
+const U = document.getElementById('utama'), N = document.getElementById('nav');
+const simpan = (k, v) => { try { localStorage.setItem('kuasel_' + k, v) } catch (e) {} };
+const ambil = k => { try { return localStorage.getItem('kuasel_' + k) || '' } catch (e) { return '' } };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rm = n => 'RM' + Number(n || 0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const kg = n => (Math.round(Number(n || 0) * 1000) / 1000) + ' kg';
+const tk = s => s ? s.split('-').reverse().join('/') : '';
+const idBaru = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2)).slice(0, 36);
+const bersih = e => new Error(String(e.message || e).replace(/^(Exception|Error):\s*/, ''));
+const API = document.body.dataset.api;
+const panggil = async (fn, ...a) => {
+  if (!API) return new Promise((ok, x) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => x(bersih(e)))[fn](sesi, ...a));
+  let r;
+  try { r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ fn, a: [sesi, ...a] }) })).json() }
+  catch (e) { throw new Error('Tiada sambungan. Semak internet dan cuba lagi.') }
+  if (r.er) throw bersih(r.er);
+  return r.ok;
+};
+const https = u => /^https:\/\//.test(u) ? esc(u) : '#';
+
+function logKosong() { return { id: idBaru(), kod: '', gambar: [], kotak: [''], tuai: null } }
+function jualKosong() { return { id: idBaru(), item: [{}] } }
+const pilihan = (nama, senarai, kini) => `<div class="pilih">${senarai.map(s => `<label><input type="radio" name="${nama}" value="${esc(s)}" ${s === kini ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div>`;
+const nilai = i => document.getElementById(i)?.value.trim() ?? '';
+const radio = n => document.querySelector(`input[name="${n}"]:checked`)?.value || '';
+const ralat = (i, e) => { const x = document.getElementById(i); x.textContent = e.message || e; x.scrollIntoView({ block: 'center' }) };
+
+/* Kecilkan gambar supaya cepat dihantar dengan data telefon */
+async function kecilkan(f) {
+  const url = URL.createObjectURL(f);
+  try {
+    const im = await new Promise((ok, x) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => x(new Error('Gambar ini tidak boleh dibuka. Cuba ambil semula.')); i.src = url });
+    const s = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return { jenis: 'image/jpeg', data: c.toDataURL('image/jpeg', .85).split(',')[1] };
+  } finally { URL.revokeObjectURL(url) }
+}
+const bacaFail = f => new Promise((ok, x) => { const r = new FileReader(); r.onload = () => ok({ jenis: f.type, data: r.result.split(',')[1] }); r.onerror = () => x(new Error('Fail tidak boleh dibaca.')); r.readAsDataURL(f) });
+
+/* ---------- Masuk ---------- */
+function paparMasuk(m) {
+  N.classList.add('sembunyi');
+  document.getElementById('siapa').textContent = 'Kebun dan jualan';
+  const id = sesi.id || new URLSearchParams(location.search).get('id') || document.body.dataset.id || ambil('id');
+  U.innerHTML = `<h2>Masuk</h2><form id="fm"><label for="id">ID</label><input id="id" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="20" value="${esc(id)}"><label for="pin">PIN enam angka</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6"><p class="salah" id="em" role="alert">${esc(m || '')}</p><button class="btn">Masuk</button></form><div id="pasangApp"></div>`;
+  document.getElementById('fm').onsubmit = e => { e.preventDefault(); sesi = { id: nilai('id').toLowerCase(), pin: nilai('pin') }; muat(true) };
+  document.dispatchEvent(new Event('masuk'));
+}
+async function muat(baru) {
+  U.innerHTML = '<p>Sedang memuatkan...</p>';
+  try { D = await panggil('mula'); simpan('id', sesi.id); simpan('pin', sesi.pin); paparTab() }
+  catch (e) { if (/PIN/.test(e.message)) simpan('pin', ''); paparMasuk(baru || !/PIN/.test(e.message) ? e.message : '') }
+}
+function keluar() { simpan('pin', ''); sesi = { id: '', pin: '' }; D = null; tab = 'log'; L = logKosong(); J = jualKosong(); paparMasuk() }
+function paparTab() {
+  const t = (D.kebun ? [['log', 'Isi log'], ['papan', 'Tanaman']] : []).concat(D.jualan ? [['invois', 'Jualan']] : [], D.peranan === 'pentadbir' ? [['orang', 'Pengguna']] : []);
+  if (!D.kebun && tab === 'log') tab = 'invois';
+  N.classList.remove('sembunyi');
+  N.innerHTML = t.map(([k, n]) => `<button data-t="${k}" aria-current="${k === tab || (k === 'invois' && tab === 'jual')}">${n}</button>`).join('');
+  N.querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; paparTab(); scrollTo(0, 0) });
+  document.getElementById('siapa').textContent = D.nama + '. Hari ini ' + tk(D.hari) + (D.kebun ? ', ' + D.tanaman.filter(x => x.siapHariIni).length + ' daripada ' + D.tanaman.length + ' tanaman sudah diisi' : '');
+  ({ log: paparLog, papan: paparPapan, jual: paparJual, invois: paparInvois, orang: paparOrang })[tab]();
+  U.insertAdjacentHTML('beforeend', '<p class="baris"><button class="pautan" id="klr">Keluar atau tukar pengguna</button></p>');
+  document.getElementById('klr').onclick = keluar;
+}
+
+/* ---------- Isi log ---------- */
+function paparLog() {
+  U.innerHTML = `<h2>Log tanaman hari ini</h2><form id="fl" novalidate>
+  <label for="kod">Tanaman</label><select id="kod"><option value="">Pilih tanaman</option>${D.tanaman.map(t => `<option value="${esc(t.kod)}">${esc(t.nama)} (${esc(t.kod)})${t.siapHariIni ? ', sudah diisi' : ''}</option>`).join('')}</select>
+  <div id="info"></div>
+  <label for="tarikh">Tarikh</label><input id="tarikh" type="date" max="${D.hari}" value="${D.hari}">
+  <label for="foto">Gambar <small>1 hingga 3 keping. Ambil dari atas supaya semua polibeg nampak.</small></label><input id="foto" type="file" accept="image/*" multiple><div class="gambar" id="gb"></div>
+  <h3>Bilangan</h3>
+  <div class="dua-lajur"><div><label for="hidup" id="lh">Masih hidup</label><input id="hidup" type="number" inputmode="numeric" min="0"></div>
+  <div><label for="rosak">Rosak atau mati</label><input id="rosak" type="number" inputmode="numeric" min="0"></div></div>
+  <div id="pk" class="sembunyi"><label for="punca">Punca kerosakan</label><select id="punca"><option value="">Pilih punca</option>${['Ulat atau serangga', 'Kering', 'Terlalu basah', 'Layu atau reput', 'Haiwan', 'Rumpai', 'Lain-lain'].map(x => `<option>${x}</option>`).join('')}</select></div>
+  <div id="bh" class="sembunyi"><h3>Buah di pokok</h3><label for="bj">Jumlah buah (biji) <small>Tidak termasuk yang dituai hari ini</small></label><input id="bj" type="number" inputmode="numeric" min="0">
+  <p class="kecil">Gred boleh dikosongkan jika belum sempat diasingkan.</p><div class="dua-lajur"><div><label for="b1">Premium <small>Elok, cukup besar</small></label><input id="b1" type="number" inputmode="numeric" min="0"></div><div><label for="b2">Bakal premium <small>Elok, masih membesar</small></label><input id="b2" type="number" inputmode="numeric" min="0"></div><div><label for="b3">Cacat <small>Gred B, jual murah</small></label><input id="b3" type="number" inputmode="numeric" min="0"></div><div><label for="b4">Rosak <small>Tidak boleh dijual</small></label><input id="b4" type="number" inputmode="numeric" min="0"></div></div></div>
+  <h3>Penjagaan</h3>
+  <fieldset><legend>Semburan <small>Tiada racun kimia</small></legend>${pilihan('semburan', D.semburan)}</fieldset>
+  <div id="tg" class="sembunyi"><label for="tunggu">Tempoh tunggu sebelum tuai (hari) <small>Ikut label. Kosongkan jika tidak pasti.</small></label><input id="tunggu" type="number" inputmode="numeric" min="0" max="60"></div>
+  <fieldset><legend>Baja</legend>${pilihan('baja', D.baja)}</fieldset>
+  <fieldset><legend>Siraman</legend>${pilihan('siraman', D.siraman)}</fieldset>
+  <h3>Tuaian</h3>
+  <fieldset><legend>Ada tuai hari ini?</legend>${pilihan('tuai', ['Ya', 'Tidak'])}</fieldset>
+  <div id="bt" class="sembunyi"><label for="dituai" id="ld">Berapa yang dituai</label><input id="dituai" type="number" inputmode="numeric" min="1">
+  <div id="bg" class="sembunyi"><div class="dua-lajur"><div><label for="t1">Premium <small>biji</small></label><input id="t1" type="number" inputmode="numeric" min="0"></div><div><label for="t2">Cacat <small>Gred B, biji</small></label><input id="t2" type="number" inputmode="numeric" min="0"></div><div><label for="t3">Rosak <small>biji</small></label><input id="t3" type="number" inputmode="numeric" min="0"></div></div></div>
+  <label id="lk">Timbangan setiap kotak (kg)</label><div id="kk"></div><button type="button" class="btn dua" id="tk">Tambah kotak</button><div class="jumlah" id="jk"></div>
+  <div id="kr"><label for="kgr">Hasil rosak (kg) <small>Tulis 0 jika tiada</small></label><input id="kgr" type="number" inputmode="decimal" step="any" min="0"></div></div>
+  <label for="cat">Catatan <small>Jika ada</small></label><textarea id="cat"></textarea>
+  <p class="salah" id="el" role="alert"></p><button class="btn" id="hl">Hantar log</button></form>`;
+  const el = i => document.getElementById(i);
+  const gambar = () => { el('gb').innerHTML = L.gambar.map((g, i) => `<div><img alt="Gambar ${i + 1}" src="data:${g.jenis};base64,${g.data}"><button type="button" data-i="${i}" aria-label="Buang gambar ${i + 1}">&times;</button></div>`).join(''); el('gb').querySelectorAll('button').forEach(b => b.onclick = () => { L.gambar.splice(+b.dataset.i, 1); gambar() }) };
+  const jum = () => el('jk').textContent = L.kotak.filter(x => +x > 0).length + ' kotak, jumlah ' + kg(L.kotak.reduce((a, b) => a + (+b || 0), 0));
+  const kotak = () => {
+    el('kk').innerHTML = L.kotak.map((k, i) => `<div class="kotak"><span>Kotak ${i + 1}</span><input type="number" inputmode="decimal" step="any" min="0" aria-label="Timbangan kotak ${i + 1}" value="${esc(k)}"><button type="button" aria-label="Buang kotak ${i + 1}">&times;</button></div>`).join('');
+    el('kk').querySelectorAll('.kotak').forEach((r, i) => { r.children[1].oninput = e => { L.kotak[i] = e.target.value; jum() }; r.children[2].onclick = () => { L.kotak.splice(i, 1); if (!L.kotak.length) L.kotak = ['']; kotak() } }); jum();
+  };
+  const info = () => {
+    const t = D.tanaman.find(x => x.kod === el('kod').value), u = t ? t.unit : '';
+    el('lh').textContent = t ? 'Masih hidup (' + u + ')' : 'Masih hidup'; el('ld').textContent = 'Berapa ' + (u || 'pokok') + ' yang dituai';
+    const bu = !!(t && t.buah); if (bu) el('ld').textContent = 'Berapa biji yang dituai';
+    ['bh', 'bg'].forEach(i => el(i).classList.toggle('sembunyi', !bu)); el('kr').classList.toggle('sembunyi', bu); el('lk').textContent = 'Timbangan setiap kotak (kg)' + (bu ? ', jika sempat' : '');
+    el('info').innerHTML = !t ? '' : `<p class="kecil">${t.bilangan !== '' ? 'Kiraan terakhir: ' + esc(t.bilangan) + ' ' + esc(u) + '. ' : 'Belum pernah dikira. '}${t.umur != null ? 'Umur ' + t.umur + ' hari.' : 'Tarikh tanam belum diisi.'}</p>` + semb(t);
+  };
+  el('kod').onchange = info;
+  el('foto').onchange = async e => {
+    el('el').textContent = '';
+    try { for (const f of [...e.target.files]) { if (L.gambar.length >= 3) { ralat('el', 'Maksimum 3 gambar.'); break } L.gambar.push(await kecilkan(f)) } } catch (x) { ralat('el', x) }
+    e.target.value = ''; gambar();
+  };
+  el('rosak').oninput = () => el('pk').classList.toggle('sembunyi', !(+el('rosak').value > 0));
+  document.querySelectorAll('[name=semburan]').forEach(r => r.onchange = () => el('tg').classList.toggle('sembunyi', radio('semburan') === 'Tiada'));
+  document.querySelectorAll('[name=tuai]').forEach(r => r.onchange = () => el('bt').classList.toggle('sembunyi', radio('tuai') !== 'Ya'));
+  el('tk').onclick = () => { L.kotak.push(''); kotak(); el('kk').lastElementChild.children[1].focus() };
+  el('fl').onsubmit = async e => {
+    e.preventDefault(); el('el').textContent = '';
+    if (!nilai('kod')) return ralat('el', 'Pilih tanaman.');
+    if (!L.gambar.length) return ralat('el', 'Ambil sekurang-kurangnya satu gambar.');
+    const d = { id: L.id, kod: nilai('kod'), tarikh: nilai('tarikh'), gambar: L.gambar, hidup: nilai('hidup'), rosak: nilai('rosak'), punca: +nilai('rosak') > 0 ? nilai('punca') : '', semburan: radio('semburan'), tunggu: radio('semburan') === 'Tiada' ? '' : nilai('tunggu'), baja: radio('baja'), siraman: radio('siraman'), tuai: radio('tuai') ? radio('tuai') === 'Ya' : null, dituai: nilai('dituai'), kotak: L.kotak.filter(k => k !== ''), kgRosak: nilai('kgr'), buah: { jumlah: nilai('bj'), premium: nilai('b1'), bakal: nilai('b2'), cacat: nilai('b3'), rosak: nilai('b4'), tPremium: nilai('t1'), tCacat: nilai('t2'), tRosak: nilai('t3') }, catatan: nilai('cat') };
+    el('hl').disabled = true; el('hl').textContent = 'Sedang menghantar...';
+    try { const h = await panggil('simpanLog', d); const t = D.tanaman.find(x => x.kod === d.kod); L = logKosong(); siap(h, t, d) }
+    catch (x) { ralat('el', x); el('hl').disabled = false; el('hl').textContent = 'Hantar log' }
+  };
+  gambar(); kotak();
+}
+function semb(t) {
+  const s = t.semburan; if (!s) return '';
+  const awal = s.mulai && D.hari < s.mulai;
+  return `<p class="${awal || s.semakLabel ? 'amaran' : 'kecil'}">Semburan terakhir: ${esc(s.jenis)}, ${tk(s.tarikh)}. ${awal ? 'Jangan tuai sebelum ' + tk(s.mulai) + '.' : s.semakLabel ? 'Semak label sebelum menuai.' : 'Boleh dituai mulai ' + tk(s.mulai) + '.'}</p>`;
+}
+async function siap(h, t, d) {
+  U.innerHTML = `<h2>Log ${esc(t.nama)} sudah disimpan</h2>${h.amaran ? `<p class="amaran">${esc(h.amaran)}. Beritahu Dr Poven sebelum dijual.</p>` : ''}<p>${esc(d.hidup)} ${esc(t.unit)} hidup, ${esc(d.rosak)} rosak${d.tuai ? ', ' + (t.buah ? esc(d.dituai) + ' biji' : kg(h.jumlah)) + ' dituai' : ''}.${t.buah ? ' ' + esc(d.buah.jumlah) + ' biji di pokok.' : ''}</p><div id="ai">${D.adaAI ? '<p>AI sedang membaca gambar...</p>' : ''}</div><button class="btn" id="lagi">Isi tanaman seterusnya</button>`;
+  document.getElementById('lagi').onclick = () => { tab = 'log'; muat() };
+  scrollTo(0, 0);
+  if (!D.adaAI) return;
+  const kotak = document.getElementById('ai');
+  try {
+    const a = await panggil('bacaAI', h.id);
+    kotak.innerHTML = a.umur ? `<h3>Bacaan AI</h3><div class="jumlah" style="font-weight:400">Anggaran umur: <b>${esc(a.umur)}</b><br>Peringkat: <b>${esc(a.peringkat)}</b><br>Sedia dituai: <b>${a.sediaTuai ? 'Ya' : 'Belum'}</b><br>Bilangan dalam gambar: <b>${esc(a.bilangan)}</b><br>Nampak: ${esc(a.masalah)}<br>Keyakinan: ${esc(a.keyakinan)}</div>${a.status !== 'Siap' ? `<p class="amaran">${esc(a.status)}. Kira semula jika perlu.</p>` : ''}` : '<p>AI belum dapat membaca gambar. Sistem akan cuba semula dalam sejam.</p>';
+  } catch (e) { kotak.innerHTML = '<p>Log selamat disimpan. AI akan cuba membaca gambar semula dalam sejam.</p>' }
+}
+
+/* ---------- Papan tanaman ---------- */
+function buah(b) {
+  if (!b) return '';
+  const g = s => s.filter(x => x[1] !== '').map(x => x[0] + ' ' + esc(x[1])).join(', ');
+  const p = g([['premium', b.premium], ['bakal premium', b.bakal], ['cacat', b.cacat], ['rosak', b.rosak]]);
+  return `<p>${b.jumlah === '' ? 'Buah belum dikira' : `<b>${esc(b.jumlah)} biji di pokok</b>${p ? ': ' + p : ''} (${tk(b.tarikh)})`}</p>` + (b.tuai ? `<p>Sudah dituai ${esc(b.tuai)} biji: ${g([['premium', b.tPremium], ['cacat', b.tCacat], ['rosak', b.tRosak]])}</p>` : '');
+}
+function paparPapan() {
+  U.innerHTML = '<h2>Perkembangan tanaman</h2>' + D.tanaman.map(t => {
+    const m = t.umur != null && t.hariTuai ? (t.umur >= t.hariTuai ? 'cukup umur untuk dituai' : 'lagi ' + (t.hariTuai - t.umur) + ' hari ke anggaran tuaian pertama') : '';
+    return `<div class="baris"><span class="tanda ${t.siapHariIni ? 'ok' : ''}">${t.siapHariIni ? 'Sudah diisi' : 'Belum diisi hari ini'}</span><b>${esc(t.nama)}</b><p>${t.bilangan === '' ? 'Belum dikira' : esc(t.bilangan) + ' ' + esc(t.unit)}${t.umur != null ? ', umur ' + t.umur + ' hari' : ''}${m ? ', ' + m : ''}</p><p>Dituai ${kg(t.kg)}, hasil rosak ${kg(t.kgRosak)}, ${t.rosak} ${esc(t.unit)} rosak atau mati</p>${buah(t.buah)}${semb(t)}${t.logAkhir ? `<button class="pautan" data-k="${esc(t.kod)}">Lihat gambar dan rekod lepas</button><div></div>` : ''}</div>`
+  }).join('');
+  U.querySelectorAll('.pautan').forEach(b => b.onclick = async () => {
+    const k = b.nextElementSibling; if (k.innerHTML) { k.innerHTML = ''; return }
+    k.innerHTML = '<p>Sedang memuatkan...</p>';
+    try { k.innerHTML = (await panggil('sejarah', b.dataset.k)).map(s => `<div class="sejarah">${s.gambar ? `<img alt="" src="${esc(s.gambar)}">` : '<span></span>'}<div><b>${tk(s.tarikh)}</b><br>${esc(s.bilangan)} hidup, ${esc(s.rosak)} rosak${s.kg !== '' ? ', ' + kg(s.kg) + ' dituai' : ''}${s.buah !== '' && s.buah != null ? `<br>${esc(s.buah)} biji di pokok${s.dituai ? ', ' + esc(s.dituai) + ' biji dituai' : ''}` : ''}${s.aiUmur ? `<br>AI: ${esc(s.aiUmur)}, ${esc(s.aiPeringkat)}. ${esc(s.aiMasalah)}` : ''}</div></div>`).join('') } catch (e) { k.textContent = e.message }
+  });
+}
+
+/* ---------- Jual ---------- */
+function paparJual() {
+  U.innerHTML = `<h2>Rekod jualan</h2><form id="fj" novalidate><label for="pembeli">Pembeli</label><select id="pembeli"><option value="">Pilih pembeli</option>${D.jualan.pembeli.map(p => `<option ${p.nama === J.pembeli ? 'selected' : ''}>${esc(p.nama)}</option>`).join('')}</select>
+  <button type="button" class="btn dua" id="bp">Daftar pembeli baru</button><div id="db"></div>
+  <label for="tj">Tarikh</label><input id="tj" type="date" max="${D.hari}" value="${D.hari}">
+  <div id="it"></div><button type="button" class="btn dua" id="tp">Tambah produk</button><div class="jumlah" id="jj"></div>
+  ${D.jualan.akaun ? '' : '<p class="amaran">Nombor akaun koperasi belum diisi dalam tab Invois, petak B20. Invois akan keluar tanpa nombor akaun.</p>'}
+  <p class="salah" id="ej" role="alert"></p><button class="btn" id="hj">Buat invois</button></form>`;
+  const el = i => document.getElementById(i);
+  const har = i => { const q = (+i.kuantiti || 0) / (i.unit === 'g' ? 1000 : 1); return Math.round((q * (+i.harga || 0) + 1e-9) * 100) / 100 };
+  const jum = () => el('jj').textContent = 'Jumlah ' + rm(J.item.reduce((a, i) => a + har(i), 0));
+  const item = () => {
+    el('it').innerHTML = J.item.map((i, n) => `<div class="produk"><label for="p${n}">Produk ${n + 1}</label><select id="p${n}" data-f="produk"><option value="">Pilih produk</option>${D.produk.map(p => `<option ${p === i.produk ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+    <div class="dua-lajur"><div><label for="q${n}">Kuantiti</label><input id="q${n}" data-f="kuantiti" type="number" inputmode="decimal" step="any" value="${esc(i.kuantiti)}"></div><div><label for="u${n}">Unit</label><select id="u${n}" data-f="unit">${D.unit.map(u => `<option ${u === (i.unit || 'kg') ? 'selected' : ''}>${u}</option>`).join('')}</select></div></div>
+    <label for="h${n}" class="lhg">${lh(i)}</label><input id="h${n}" data-f="harga" type="number" inputmode="decimal" step="any" value="${esc(i.harga)}">${J.item.length > 1 ? '<button type="button" class="btn dua buang">Buang produk ini</button>' : ''}</div>`).join('');
+    el('it').querySelectorAll('.produk').forEach((r, n) => { J.item[n].unit ||= 'kg'; r.querySelectorAll('[data-f]').forEach(x => x.oninput = () => { J.item[n][x.dataset.f] = x.value; r.querySelector('.lhg').textContent = lh(J.item[n]); jum() }); const b = r.querySelector('.buang'); if (b) b.onclick = () => { J.item.splice(n, 1); item() } }); jum();
+  };
+  const lh = i => 'Harga ' + ({ pek: 'sepek', pokok: 'sepokok', biji: 'sebiji' }[i.unit] || 'sekilo') + ' (RM)';
+  el('pembeli').onchange = e => J.pembeli = e.target.value;
+  el('tp').onclick = () => { J.item.push({}); item() };
+  el('bp').onclick = () => {
+    const k = el('db'); if (k.innerHTML) { k.innerHTML = ''; return }
+    k.innerHTML = `<div class="produk"><label for="dn">Nama kedai atau pembeli</label><input id="dn"><label for="dt">Telefon WhatsApp</label><input id="dt" type="tel"><label for="dj">Jenis</label><select id="dj">${['Kedai runcit', 'Kedai Aceh', 'Pasar raya', 'Restoran', 'Pemborong', 'Perseorangan'].map(x => `<option>${x}</option>`).join('')}</select><label for="dk">Kawasan</label><input id="dk"><label for="da">Alamat <small>Untuk invois</small></label><textarea id="da"></textarea><p class="salah" id="ed" role="alert"></p><button type="button" class="btn" id="sd">Simpan pembeli</button></div>`;
+    el('sd').onclick = async () => { el('sd').disabled = true; try { const p = await panggil('daftarPembeli', { nama: nilai('dn'), telefon: nilai('dt'), jenis: nilai('dj'), kawasan: nilai('dk'), alamat: nilai('da') }); D.jualan.pembeli.push(p); J.pembeli = p.nama; paparJual() } catch (x) { ralat('ed', x); el('sd').disabled = false } };
+  };
+  el('fj').onsubmit = async e => {
+    e.preventDefault(); el('ej').textContent = ''; if (!nilai('pembeli')) return ralat('ej', 'Pilih pembeli.');
+    el('hj').disabled = true; el('hj').textContent = 'Sedang membuat invois...';
+    try { const h = await panggil('simpanJualan', { id: J.id, pembeli: nilai('pembeli'), tarikh: nilai('tj'), item: J.item }); D.jualan = h.jualan; J = jualKosong(); tab = 'invois'; paparTab(); scrollTo(0, 0) }
+    catch (x) { ralat('ej', x); el('hj').disabled = false; el('hj').textContent = 'Buat invois' }
+  };
+  item();
+}
+
+/* ---------- Invois ---------- */
+function paparInvois() {
+  const v = D.jualan.invois;
+  U.innerHTML = `<h2>Belum dibayar: ${rm(D.jualan.belumBayar)}</h2><button class="btn" id="jb">Rekod jualan baharu</button><h3>Invois</h3>` + (v.length ? v.map((i, n) => `<div class="baris"><span class="tanda ${i.status === 'Sudah bayar' ? 'ok' : ''}">${esc(i.status)}</span><b>${esc(i.pembeli)}</b><p>${esc(i.no)}, ${tk(i.tarikh)}, ${rm(i.jumlah)}${i.dibayar && i.status !== 'Sudah bayar' ? ', baki ' + rm(i.jumlah - i.dibayar) : ''}</p><p class="kecil">${i.item.map(x => esc(x.produk) + ' ' + esc(x.kuantiti) + ' ' + esc(x.unit)).join(', ')}</p>
+  ${i.status !== 'Sudah bayar' ? `<a class="btn" target="_blank" rel="noopener" href="${https(i.wa)}">Hantar invois melalui WhatsApp</a><button class="btn dua by" data-n="${n}">Muat naik resit bayaran</button><div></div>` : ''}<p><a target="_blank" rel="noopener" href="${https(i.pdf)}">Buka invois PDF</a>${String(i.resit || '').split('\n').filter(Boolean).map((r, a) => `, <a target="_blank" rel="noopener" href="${https(r)}">resit ${a + 1}</a>`).join('')}</p></div>`).join('') : '<p>Belum ada invois.</p>');
+  document.getElementById('jb').onclick = () => { tab = 'jual'; paparTab(); scrollTo(0, 0) };
+  U.querySelectorAll('.by').forEach(b => b.onclick = () => {
+    const k = b.nextElementSibling, i = v[b.dataset.n]; if (k.innerHTML) { k.innerHTML = ''; return }
+    k.innerHTML = `<form class="produk" novalidate><label>Resit <small>Gambar atau PDF</small><input type="file" accept="image/*,application/pdf"></label><label>Amaun dibayar (RM)<input type="number" inputmode="decimal" step="any" value="${(i.jumlah - i.dibayar).toFixed(2)}"></label><label>Tarikh bayar<input type="date" max="${D.hari}" value="${D.hari}"></label><p class="salah" id="er${b.dataset.n}" role="alert"></p><button class="btn">Simpan bayaran</button></form>`;
+    const f = k.firstElementChild, [r, a, t] = f.querySelectorAll('input'), h = f.querySelector('button');
+    f.onsubmit = async e => {
+      e.preventDefault(); const fail = r.files[0]; if (!fail) return ralat('er' + b.dataset.n, 'Pilih resit.');
+      h.disabled = true; h.textContent = 'Sedang menyimpan...';
+      try { const x = await panggil('rekodBayaran', { no: i.no, amaun: a.value, tarikh: t.value, resit: fail.type === 'application/pdf' ? await bacaFail(fail) : await kecilkan(fail) }); D.jualan = x.jualan; paparTab() }
+      catch (x) { ralat('er' + b.dataset.n, x); h.disabled = false; h.textContent = 'Simpan bayaran' }
+    };
+  });
+}
+
+/* ---------- Pengguna (pentadbir sahaja) ---------- */
+async function paparOrang() {
+  const k = document.createElement('div'); U.innerHTML = '<h2>Pengguna</h2><p class="kecil">Hantar ID dan PIN kepada orangnya sendiri sahaja, bukan dalam kumpulan.</p>'; U.append(k);
+  k.innerHTML = '<p>Sedang memuatkan...</p>';
+  const lukis = s => {
+    k.innerHTML = s.map(u => {
+      const m = 'Rekod KUASeL AgroPark\n\nNama: ' + u.nama + '\nID: ' + u.id + '\nPIN: ' + u.pin + '\n\nBuka: ' + u.pautan + '\n\nPIN ini untuk anda sahaja. Jangan kongsi.';
+      return `<div class="baris"><b>${esc(u.nama)}</b><p>ID: <b>${esc(u.id)}</b>, PIN: <b>${esc(u.pin)}</b></p>${u.peranan === 'pentadbir' ? '<p class="kecil">Pentadbir, boleh buka semua dan urus PIN</p>' : `<label for="r_${u.id}">Boleh buka</label><select id="r_${u.id}" data-p="${u.id}">${[['kebun', 'Tanaman sahaja'], ['jualan', 'Jualan sahaja'], ['semua', 'Tanaman dan jualan']].map(([v, n]) => `<option value="${v}" ${u.peranan === v ? 'selected' : ''}>${n}</option>`).join('')}</select><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">Hantar melalui WhatsApp</a>`}<button class="pautan" data-b="${u.id}">Buat PIN baharu</button></div>`
+    }).join('') + '<p class="salah" id="eo" role="alert"></p>';
+    k.querySelectorAll('[data-p]').forEach(x => x.onchange = async () => { x.disabled = true; try { await panggil('tukarPeranan', x.dataset.p, x.value) } catch (e) { ralat('eo', e) } x.disabled = false });
+    k.querySelectorAll('[data-b]').forEach(x => x.onclick = async () => {
+      if (!x.dataset.pasti) { x.dataset.pasti = 1; x.textContent = 'Tekan sekali lagi. PIN lama tidak boleh digunakan selepas ini.'; return }
+      x.disabled = true;
+      try { const h = await panggil('pinPenggunaBaru', x.dataset.b), s = h.find(u => u.id === sesi.id); sesi.pin = s.pin; simpan('pin', s.pin); lukis(h) } catch (e) { ralat('eo', e); x.disabled = false }
+    });
+  };
+  try { lukis(await panggil('senaraiPengguna')) } catch (e) { k.textContent = e.message }
+}
+
+L = logKosong(); J = jualKosong();
+sesi = { id: ambil('id'), pin: ambil('pin') }; sesi.id && sesi.pin ? muat() : paparMasuk();
+}
+</script></body></html>

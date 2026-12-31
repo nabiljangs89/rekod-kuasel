@@ -147,6 +147,8 @@ function paparLog() {
   <div class="dua-lajur"><div><label for="hidup" id="lh">Masih hidup</label><input id="hidup" type="number" inputmode="numeric" min="0"></div>
   <div><label for="rosak">Rosak atau mati</label><input id="rosak" type="number" inputmode="numeric" min="0"></div></div>
   <div id="pk" class="sembunyi"><label for="punca">Punca kerosakan</label><select id="punca"><option value="">Pilih punca</option>${['Ulat atau serangga', 'Kering', 'Terlalu basah', 'Layu atau reput', 'Haiwan', 'Rumpai', 'Lain-lain'].map(x => `<option>${x}</option>`).join('')}</select></div>
+  <div id="bh" class="sembunyi"><h3>Buah di pokok</h3><label for="bj">Jumlah buah (biji) <small>Tidak termasuk yang dituai hari ini</small></label><input id="bj" type="number" inputmode="numeric" min="0">
+  <p class="kecil">Gred boleh dikosongkan jika belum sempat diasingkan.</p><div class="dua-lajur"><div><label for="b1">Premium <small>Elok, cukup besar</small></label><input id="b1" type="number" inputmode="numeric" min="0"></div><div><label for="b2">Bakal premium <small>Elok, masih membesar</small></label><input id="b2" type="number" inputmode="numeric" min="0"></div><div><label for="b3">Cacat <small>Gred B, jual murah</small></label><input id="b3" type="number" inputmode="numeric" min="0"></div><div><label for="b4">Rosak <small>Tidak boleh dijual</small></label><input id="b4" type="number" inputmode="numeric" min="0"></div></div></div>
   <h3>Penjagaan</h3>
   <fieldset><legend>Semburan <small>Tiada racun kimia</small></legend>${pilihan('semburan', D.semburan)}</fieldset>
   <div id="tg" class="sembunyi"><label for="tunggu">Tempoh tunggu sebelum tuai (hari) <small>Ikut label. Kosongkan jika tidak pasti.</small></label><input id="tunggu" type="number" inputmode="numeric" min="0" max="60"></div>
@@ -155,8 +157,9 @@ function paparLog() {
   <h3>Tuaian</h3>
   <fieldset><legend>Ada tuai hari ini?</legend>${pilihan('tuai', ['Ya', 'Tidak'])}</fieldset>
   <div id="bt" class="sembunyi"><label for="dituai" id="ld">Berapa yang dituai</label><input id="dituai" type="number" inputmode="numeric" min="1">
-  <label>Timbangan setiap kotak (kg)</label><div id="kk"></div><button type="button" class="btn dua" id="tk">Tambah kotak</button><div class="jumlah" id="jk"></div>
-  <label for="kgr">Hasil rosak (kg) <small>Tulis 0 jika tiada</small></label><input id="kgr" type="number" inputmode="decimal" step="any" min="0"></div>
+  <div id="bg" class="sembunyi"><div class="dua-lajur"><div><label for="t1">Premium <small>biji</small></label><input id="t1" type="number" inputmode="numeric" min="0"></div><div><label for="t2">Cacat <small>Gred B, biji</small></label><input id="t2" type="number" inputmode="numeric" min="0"></div><div><label for="t3">Rosak <small>biji</small></label><input id="t3" type="number" inputmode="numeric" min="0"></div></div></div>
+  <label id="lk">Timbangan setiap kotak (kg)</label><div id="kk"></div><button type="button" class="btn dua" id="tk">Tambah kotak</button><div class="jumlah" id="jk"></div>
+  <div id="kr"><label for="kgr">Hasil rosak (kg) <small>Tulis 0 jika tiada</small></label><input id="kgr" type="number" inputmode="decimal" step="any" min="0"></div></div>
   <label for="cat">Catatan <small>Jika ada</small></label><textarea id="cat"></textarea>
   <p class="salah" id="el" role="alert"></p><button class="btn" id="hl">Hantar log</button></form>`;
   const el = i => document.getElementById(i);
@@ -169,6 +172,8 @@ function paparLog() {
   const info = () => {
     const t = D.tanaman.find(x => x.kod === el('kod').value), u = t ? t.unit : '';
     el('lh').textContent = t ? 'Masih hidup (' + u + ')' : 'Masih hidup'; el('ld').textContent = 'Berapa ' + (u || 'pokok') + ' yang dituai';
+    const bu = !!(t && t.buah); if (bu) el('ld').textContent = 'Berapa biji yang dituai';
+    ['bh', 'bg'].forEach(i => el(i).classList.toggle('sembunyi', !bu)); el('kr').classList.toggle('sembunyi', bu); el('lk').textContent = 'Timbangan setiap kotak (kg)' + (bu ? ', jika sempat' : '');
     el('info').innerHTML = !t ? '' : `<p class="kecil">${t.bilangan !== '' ? 'Kiraan terakhir: ' + esc(t.bilangan) + ' ' + esc(u) + '. ' : 'Belum pernah dikira. '}${t.umur != null ? 'Umur ' + t.umur + ' hari.' : 'Tarikh tanam belum diisi.'}</p>` + semb(t);
   };
   el('kod').onchange = info;
@@ -185,7 +190,7 @@ function paparLog() {
     e.preventDefault(); el('el').textContent = '';
     if (!nilai('kod')) return ralat('el', 'Pilih tanaman.');
     if (!L.gambar.length) return ralat('el', 'Ambil sekurang-kurangnya satu gambar.');
-    const d = { id: L.id, kod: nilai('kod'), tarikh: nilai('tarikh'), gambar: L.gambar, hidup: nilai('hidup'), rosak: nilai('rosak'), punca: +nilai('rosak') > 0 ? nilai('punca') : '', semburan: radio('semburan'), tunggu: radio('semburan') === 'Tiada' ? '' : nilai('tunggu'), baja: radio('baja'), siraman: radio('siraman'), tuai: radio('tuai') ? radio('tuai') === 'Ya' : null, dituai: nilai('dituai'), kotak: L.kotak.filter(k => k !== ''), kgRosak: nilai('kgr'), catatan: nilai('cat') };
+    const d = { id: L.id, kod: nilai('kod'), tarikh: nilai('tarikh'), gambar: L.gambar, hidup: nilai('hidup'), rosak: nilai('rosak'), punca: +nilai('rosak') > 0 ? nilai('punca') : '', semburan: radio('semburan'), tunggu: radio('semburan') === 'Tiada' ? '' : nilai('tunggu'), baja: radio('baja'), siraman: radio('siraman'), tuai: radio('tuai') ? radio('tuai') === 'Ya' : null, dituai: nilai('dituai'), kotak: L.kotak.filter(k => k !== ''), kgRosak: nilai('kgr'), buah: { jumlah: nilai('bj'), premium: nilai('b1'), bakal: nilai('b2'), cacat: nilai('b3'), rosak: nilai('b4'), tPremium: nilai('t1'), tCacat: nilai('t2'), tRosak: nilai('t3') }, catatan: nilai('cat') };
     el('hl').disabled = true; el('hl').textContent = 'Sedang menghantar...';
     try { const h = await panggil('simpanLog', d); const t = D.tanaman.find(x => x.kod === d.kod); L = logKosong(); siap(h, t, d) }
     catch (x) { ralat('el', x); el('hl').disabled = false; el('hl').textContent = 'Hantar log' }
@@ -198,7 +203,7 @@ function semb(t) {
   return `<p class="${awal || s.semakLabel ? 'amaran' : 'kecil'}">Semburan terakhir: ${esc(s.jenis)}, ${tk(s.tarikh)}. ${awal ? 'Jangan tuai sebelum ' + tk(s.mulai) + '.' : s.semakLabel ? 'Semak label sebelum menuai.' : 'Boleh dituai mulai ' + tk(s.mulai) + '.'}</p>`;
 }
 async function siap(h, t, d) {
-  U.innerHTML = `<h2>Log ${esc(t.nama)} sudah disimpan</h2>${h.amaran ? `<p class="amaran">${esc(h.amaran)}. Beritahu Dr Poven sebelum dijual.</p>` : ''}<p>${esc(d.hidup)} ${esc(t.unit)} hidup, ${esc(d.rosak)} rosak${d.tuai ? ', ' + kg(h.jumlah) + ' dituai' : ''}.</p><div id="ai">${D.adaAI ? '<p>AI sedang membaca gambar...</p>' : ''}</div><button class="btn" id="lagi">Isi tanaman seterusnya</button>`;
+  U.innerHTML = `<h2>Log ${esc(t.nama)} sudah disimpan</h2>${h.amaran ? `<p class="amaran">${esc(h.amaran)}. Beritahu Dr Poven sebelum dijual.</p>` : ''}<p>${esc(d.hidup)} ${esc(t.unit)} hidup, ${esc(d.rosak)} rosak${d.tuai ? ', ' + (t.buah ? esc(d.dituai) + ' biji' : kg(h.jumlah)) + ' dituai' : ''}.${t.buah ? ' ' + esc(d.buah.jumlah) + ' biji di pokok.' : ''}</p><div id="ai">${D.adaAI ? '<p>AI sedang membaca gambar...</p>' : ''}</div><button class="btn" id="lagi">Isi tanaman seterusnya</button>`;
   document.getElementById('lagi').onclick = () => { tab = 'log'; muat() };
   scrollTo(0, 0);
   if (!D.adaAI) return;
@@ -210,15 +215,21 @@ async function siap(h, t, d) {
 }
 
 /* ---------- Papan tanaman ---------- */
+function buah(b) {
+  if (!b) return '';
+  const g = s => s.filter(x => x[1] !== '').map(x => x[0] + ' ' + esc(x[1])).join(', ');
+  const p = g([['premium', b.premium], ['bakal premium', b.bakal], ['cacat', b.cacat], ['rosak', b.rosak]]);
+  return `<p>${b.jumlah === '' ? 'Buah belum dikira' : `<b>${esc(b.jumlah)} biji di pokok</b>${p ? ': ' + p : ''} (${tk(b.tarikh)})`}</p>` + (b.tuai ? `<p>Sudah dituai ${esc(b.tuai)} biji: ${g([['premium', b.tPremium], ['cacat', b.tCacat], ['rosak', b.tRosak]])}</p>` : '');
+}
 function paparPapan() {
   U.innerHTML = '<h2>Perkembangan tanaman</h2>' + D.tanaman.map(t => {
     const m = t.umur != null && t.hariTuai ? (t.umur >= t.hariTuai ? 'cukup umur untuk dituai' : 'lagi ' + (t.hariTuai - t.umur) + ' hari ke anggaran tuaian pertama') : '';
-    return `<div class="baris"><span class="tanda ${t.siapHariIni ? 'ok' : ''}">${t.siapHariIni ? 'Sudah diisi' : 'Belum diisi hari ini'}</span><b>${esc(t.nama)}</b><p>${t.bilangan === '' ? 'Belum dikira' : esc(t.bilangan) + ' ' + esc(t.unit)}${t.umur != null ? ', umur ' + t.umur + ' hari' : ''}${m ? ', ' + m : ''}</p><p>Dituai ${kg(t.kg)}, hasil rosak ${kg(t.kgRosak)}, ${t.rosak} ${esc(t.unit)} rosak atau mati</p>${semb(t)}${t.logAkhir ? `<button class="pautan" data-k="${esc(t.kod)}">Lihat gambar dan rekod lepas</button><div></div>` : ''}</div>`
+    return `<div class="baris"><span class="tanda ${t.siapHariIni ? 'ok' : ''}">${t.siapHariIni ? 'Sudah diisi' : 'Belum diisi hari ini'}</span><b>${esc(t.nama)}</b><p>${t.bilangan === '' ? 'Belum dikira' : esc(t.bilangan) + ' ' + esc(t.unit)}${t.umur != null ? ', umur ' + t.umur + ' hari' : ''}${m ? ', ' + m : ''}</p><p>Dituai ${kg(t.kg)}, hasil rosak ${kg(t.kgRosak)}, ${t.rosak} ${esc(t.unit)} rosak atau mati</p>${buah(t.buah)}${semb(t)}${t.logAkhir ? `<button class="pautan" data-k="${esc(t.kod)}">Lihat gambar dan rekod lepas</button><div></div>` : ''}</div>`
   }).join('');
   U.querySelectorAll('.pautan').forEach(b => b.onclick = async () => {
     const k = b.nextElementSibling; if (k.innerHTML) { k.innerHTML = ''; return }
     k.innerHTML = '<p>Sedang memuatkan...</p>';
-    try { k.innerHTML = (await panggil('sejarah', b.dataset.k)).map(s => `<div class="sejarah">${s.gambar ? `<img alt="" src="${esc(s.gambar)}">` : '<span></span>'}<div><b>${tk(s.tarikh)}</b><br>${esc(s.bilangan)} hidup, ${esc(s.rosak)} rosak${s.kg !== '' ? ', ' + kg(s.kg) + ' dituai' : ''}${s.aiUmur ? `<br>AI: ${esc(s.aiUmur)}, ${esc(s.aiPeringkat)}. ${esc(s.aiMasalah)}` : ''}</div></div>`).join('') } catch (e) { k.textContent = e.message }
+    try { k.innerHTML = (await panggil('sejarah', b.dataset.k)).map(s => `<div class="sejarah">${s.gambar ? `<img alt="" src="${esc(s.gambar)}">` : '<span></span>'}<div><b>${tk(s.tarikh)}</b><br>${esc(s.bilangan)} hidup, ${esc(s.rosak)} rosak${s.kg !== '' ? ', ' + kg(s.kg) + ' dituai' : ''}${s.buah !== '' && s.buah != null ? `<br>${esc(s.buah)} biji di pokok${s.dituai ? ', ' + esc(s.dituai) + ' biji dituai' : ''}` : ''}${s.aiUmur ? `<br>AI: ${esc(s.aiUmur)}, ${esc(s.aiPeringkat)}. ${esc(s.aiMasalah)}` : ''}</div></div>`).join('') } catch (e) { k.textContent = e.message }
   });
 }
 
@@ -239,7 +250,7 @@ function paparJual() {
     <label for="h${n}" class="lhg">${lh(i)}</label><input id="h${n}" data-f="harga" type="number" inputmode="decimal" step="any" value="${esc(i.harga)}">${J.item.length > 1 ? '<button type="button" class="btn dua buang">Buang produk ini</button>' : ''}</div>`).join('');
     el('it').querySelectorAll('.produk').forEach((r, n) => { J.item[n].unit ||= 'kg'; r.querySelectorAll('[data-f]').forEach(x => x.oninput = () => { J.item[n][x.dataset.f] = x.value; r.querySelector('.lhg').textContent = lh(J.item[n]); jum() }); const b = r.querySelector('.buang'); if (b) b.onclick = () => { J.item.splice(n, 1); item() } }); jum();
   };
-  const lh = i => 'Harga ' + ({ pek: 'sepek', pokok: 'sepokok' }[i.unit] || 'sekilo') + ' (RM)';
+  const lh = i => 'Harga ' + ({ pek: 'sepek', pokok: 'sepokok', biji: 'sebiji' }[i.unit] || 'sekilo') + ' (RM)';
   el('pembeli').onchange = e => J.pembeli = e.target.value;
   el('tp').onclick = () => { J.item.push({}); item() };
   el('bp').onclick = () => {
